@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Havells Smart Price Calculator</title>
+    <style>
+        :root { 
+            --red: #e60000; 
+            --blue: #002060; 
+            --green: #008000; 
+            --orange: #ff8c00; 
+            --bg: #f4f7f9; 
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            background: var(--bg); 
+            padding: 10px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            font-weight: 700; 
+            color: #333; 
+            min-height: 100vh;
+        }
+        
+        .container { 
+            width: 100%; 
+            max-width: 700px; 
+            background: #fff; 
+            padding: 25px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1); 
+            border-top: 6px solid var(--red); 
+            position: relative; 
+        }
+        
+        .admin-trigger { 
+            position: absolute; 
+            top: 10px; 
+            right: 10px; 
+            font-size: 18px; 
+            cursor: pointer; 
+            background: none; 
+            border: none; 
+            opacity: 0.2; 
+            padding: 5px;
+            transition: opacity 0.3s;
+        }
+        
+        .admin-trigger:hover {
+            opacity: 0.5;
+        }
+        
+        .brand-header { 
+            text-align: center; 
+            margin-bottom: 15px; 
+        }
+        
+        .brand-header .logo-text { 
+            font-size: 32px; 
+            color: var(--red); 
+            letter-spacing: -1px; 
+            font-weight: 900; 
+        }
+        
+        #quotationHeader { 
+            display: none; 
+            text-align: center; 
+            border-bottom: 2px solid #333; 
+            padding-bottom: 10px; 
+            margin-bottom: 20px; 
+        }
+        
+        #quotationHeader h1 {
+            color: var(--red); 
+            margin: 0;
+            font-size: 24px;
+        }
+        
+        .q-info { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-top: 10px; 
+            font-size: 11px; 
+            border-top: 1px solid #eee; 
+            padding-top: 8px; 
+        }
+        
+        .choice-container { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; 
+            margin-bottom: 25px; 
+            width: 100%; 
+        }
+        
+        .btn-card { 
+            display: flex; 
+            align-items: center; 
+            background: #fff; 
+            border: 2px solid #eee; 
+            border-radius: 15px; 
+            padding: 15px 20px; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            gap: 15px; 
+        }
+        
+        .btn-card:hover { 
+            border-color: var(--red); 
+            background: #fffafb; 
+            transform: scale(1.01); 
+        }
+        
+        .icon-circle { 
+            width: 45px; 
+            height: 45px; 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 22px; 
+            color: #fff; 
+            flex-shrink: 0; 
+        }
+        
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 10px; 
+            border: 1.5px solid #000; 
+            border-radius: 8px; 
+            overflow: hidden; 
+        }
+        
+        .summary-table th { 
+            background: #000 !important; 
+            color: #fff !important; 
+            padding: 12px 8px; 
+            font-size: 12px; 
+            text-transform: uppercase; 
+            border: 1px solid #333; 
+        }
+        
+        .modal-body th { 
+            background: #444; 
+            color: #fff !important; 
+            padding: 10px; 
+            font-size: 11px; 
+            text-transform: uppercase; 
+            border: 1px solid #222; 
+        }
+        
+        td { 
+            padding: 8px; 
+            border: 1px solid #ccc; 
+            text-align: center; 
+            color: #000; 
+            font-size: 14px; 
+            font-weight: bold; 
+        }
+        
+        .lifeline-h { background: var(--red); }
+        .lifeguard-h { background: var(--green); }
+        .fan-h { background: var(--blue); }
+        .sw-h { background: var(--orange); }
+
+        .modal { 
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0; 
+            top: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.8); 
+        }
+        
+        .modal-content { 
+            background: #fff; 
+            margin: 2% auto; 
+            width: 95%; 
+            max-width: 600px; 
+            border-radius: 15px; 
+            max-height: 92vh; 
+            overflow: hidden; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        
+        .modal-header { 
+            padding: 15px; 
+            background: var(--blue); 
+            color: #fff; 
+            text-align: center; 
+            font-weight: bold; 
+        }
+        
+        .modal-body { 
+            padding: 15px; 
+            overflow-y: auto; 
+            flex: 1; 
+        }
+        
+        .modal-footer { 
+            padding: 12px; 
+            background: #f9f9f9; 
+            border-top: 1px solid #eee; 
+            text-align: center; 
+        }
+
+        input.q { 
+            width: 60px; 
+            height: 28px; 
+            font-size: 16px; 
+            text-align: center; 
+            border: 2px solid #bbb; 
+            border-radius: 6px; 
+            font-weight: 900; 
+            color: var(--blue); 
+        }
+        
+        .final-box { 
+            margin-top: 15px; 
+            padding: 15px; 
+            text-align: right; 
+            font-size: 1.4em; 
+            border-radius: 12px; 
+            background: #f0f4f8; 
+            border: 2px solid var(--blue); 
+            color: var(--blue); 
+            font-weight: 900; 
+        }
+        
+        .admin-edit { 
+            width: 90%; 
+            border: 1px dashed red; 
+            font-size: 12px; 
+            text-align: center; 
+            padding: 2px; 
+            font-weight: bold; 
+        }
+        
+        .plate-grid { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 8px; 
+            margin: 10px 0; 
+            justify-content: center; 
+            background: #eee; 
+            padding: 10px; 
+            border-radius: 10px; 
+        }
+        
+        .plate-grid label { 
+            font-size: 10px; 
+            background: #fff; 
+            padding: 6px 10px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            border: 1px solid #ccc; 
+            white-space: nowrap; 
+            transition: 0.2s;
+        }
+        
+        .plate-grid label:hover {
+            border-color: var(--red);
+            background: #fffafb;
+        }
+
+        #dealerLine { 
+            display: none; 
+            text-align: right; 
+            margin-top: 40px; 
+            font-weight: 900; 
+            font-size: 14px; 
+            text-transform: uppercase; 
+            border-top: 2px solid #333; 
+            padding-top: 10px; 
+        }
+        
+        .dl-btn { 
+            display: none; 
+            margin-top: 10px; 
+            padding: 10px; 
+            background: #333; 
+            color: gold; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: 900; 
+            width: 100%; 
+        }
+        
+        .dl-btn:hover {
+            background: #555;
+        }
+
+        .reset-btn {
+            margin-top: 30px; 
+            background: none; 
+            border: none; 
+            color: #bbb; 
+            text-decoration: underline; 
+            cursor: pointer; 
+            font-weight: 400;
+            transition: color 0.2s;
+        }
+        
+        .reset-btn:hover {
+            color: #999;
+        }
+
+        @media print { 
+            .no-p, .modal-footer, .admin-trigger, .btn-card { display: none !important; } 
+            #dealerLine { display: block !important; } 
+            .container { box-shadow: none; border: none; } 
+            #quotationHeader { display: block !important; } 
+            .summary-table th { background: #000 !important; color: #fff !important; -webkit-print-color-adjust: exact; } 
+        }
+
+        h2 {
+            text-align: center; 
+            color: var(--blue); 
+            margin: 0 0 15px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <button class="admin-trigger no-p" onclick="unlockAdmin()">⚙️</button>
+    <div class="brand-header no-p">
+        <div class="logo-text">HAVELLS</div>
+    </div>
+    
+    <div id="quotationHeader">
+        <h1 id="dispFirm"></h1>
+        <div class="q-info">
+            <div>MOB: <span id="dispMob"></span></div>
+            <div>PLACE: <span id="dispPlace"></span></div>
+            <div>DATE: <span id="dispDate"></span></div>
+        </div>
+    </div>
+    
+    <h2 class="no-p">Smart Price Calculator</h2>
+    
+    <div class="choice-container no-p">
+        <div class="btn-card" onclick="openMod('wireMod')">
+            <div class="icon-circle" style="background:var(--red)">🔌</div>
+            <span>Havells Wires</span>
+        </div>
+        <div class="btn-card" onclick="openMod('fanMod')">
+            <div class="icon-circle" style="background:var(--blue)">🌀</div>
+            <span>Havells Fans</span>
+        </div>
+        <div class="btn-card" onclick="openMod('swMod')">
+            <div class="icon-circle" style="background:var(--orange)">💡</div>
+            <span>Havells Switches & Plates</span>
+        </div>
+    </div>
+
+    <div id="summarySection" style="display:none; width:100%;">
+        <div style="background:#000; color:#fff; padding:10px; text-align:center; border-radius:8px 8px 0 0; font-weight:900;">QUOTATION SUMMARY</div>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Sr.</th>
+                    <th style="text-align:left">Description</th>
+                    <th>Rate</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody id="summaryList"></tbody>
+        </table>
+        <div class="final-box">Items: <span id="totalItems">0</span> | Total: ₹ <span id="gT">0</span></div>
+        <div id="dealerLine">Authorized Dealer Signature</div>
+        <div class="no-p" style="display:flex; gap:10px; margin-top:15px;">
+            <button onclick="window.print()" style="flex:1; padding:15px; background:var(--green); color:#fff; border:none; border-radius:10px; font-weight:700; cursor:pointer;">PRINT / PDF</button>
+            <button onclick="openMod('qFormMod')" style="flex:1; padding:15px; background:var(--blue); color:#fff; border:none; border-radius:10px; font-weight:700; cursor:pointer;">QUOTATION</button>
+        </div>
+    </div>
+</div>
+
+<button id="dlBtn" class="dl-btn no-p" onclick="downloadCode()">💾 DOWNLOAD UPDATED HTML</button>
+<button class="reset-btn no-p" onclick="fullReset()">🗑️ RESET ALL</button>
+
+<!-- MODALS -->
+<div id="wireMod" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">WIRE CONFIG</div>
+        <div class="modal-body">
+            <div style="background:#f8f9fa; padding:10px; border-radius:8px; margin-bottom:10px; font-size:12px;">
+                Mgn: <input type="number" id="wireMargin" class="q" value="0" step="0.1" oninput="calcSummary()"> % | 
+                Len: 
+                <label><input type="radio" name="wireLen" value="90" checked onchange="renderWires()"> 90m</label> 
+                <label><input type="radio" name="wireLen" value="180" onchange="renderWires()"> 180m</label>
+            </div>
+            <div id="wireArea"></div>
+        </div>
+        <div class="modal-footer">
+            <button onclick="closeMod('wireMod')" style="padding:10px 40px; background:#333; color:#fff; border-radius:8px; border:none; font-weight:bold; cursor:pointer;">DONE</button>
+        </div>
+    </div>
+</div>
+
+<div id="fanMod" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">FAN SELECTION</div>
+        <div class="modal-body">
+            <div style="background:#f8f9fa; padding:10px; border-radius:8px; margin-bottom:10px; font-size:12px;">
+                Margin: <input type="number" id="fanMargin" class="q" value="0" step="0.1" oninput="calcSummary()"> %
+            </div>
+            <div id="fanArea"></div>
+        </div>
+        <div class="modal-footer">
+            <button onclick="closeMod('fanMod')" style="padding:10px 40px; background:#333; color:#fff; border-radius:8px; border:none; font-weight:bold; cursor:pointer;">DONE</button>
+        </div>
+    </div>
+</div>
+
+<div id="swMod" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">SWITCHES & PLATES</div>
+        <div class="modal-body">
+            <div style="background:#f8f9fa; padding:10px; border-radius:8px; margin-bottom:10px; font-size:11px;">
+                Mgn: <input type="number" id="swMargin" class="q" value="0" step="0.1" oninput="calcSummary()"> % | 
+                Mod: 
+                <label><input type="radio" name="modCol" value="w" checked onchange="renderSwitches()"> White</label> 
+                <label><input type="radio" name="modCol" value="g" onchange="renderSwitches()"> Grey</label>
+            </div>
+            <div id="modArea"></div>
+            <div style="font-weight:900; color:var(--red); font-size:11px; margin-top:15px; text-align:center;">SELECT PLATE FINISH:</div>
+            <div class="plate-grid">
+                <label><input type="radio" name="pltCol" value="w" checked onchange="renderSwitches()"> <span>WHITE Plate</span></label>
+                <label><input type="radio" name="pltCol" value="rg" onchange="renderSwitches()"> <span>WHT Ros Gld BZL</span></label>
+                <label><input type="radio" name="pltCol" value="ch" onchange="renderSwitches()"> <span>WHT CHRM BZL</span></label>
+                <label><input type="radio" name="pltCol" value="brg" onchange="renderSwitches()"> <span>BLK/GREY Ros Gld BZL</span></label>
+                <label><input type="radio" name="pltCol" value="gb" onchange="renderSwitches()"> <span>Grey/Black</span></label>
+            </div>
+            <div id="pltArea"></div>
+        </div>
+        <div class="modal-footer">
+            <button onclick="closeMod('swMod')" style="padding:10px 40px; background:#333; color:#fff; border-radius:8px; border:none; font-weight:bold; cursor:pointer;">DONE</button>
+        </div>
+    </div>
+</div>
+
+<div id="qFormMod" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">QUOTATION DETAILS</div>
+        <div class="modal-body">
+            <input type="text" id="firmIn" placeholder="Firm Name" style="width:100%; margin-bottom:10px; padding:12px; border-radius:10px; border:1px solid #ddd; font-weight:bold; box-sizing:border-box;">
+            <input type="tel" id="mobIn" placeholder="Mobile Number" style="width:100%; margin-bottom:10px; padding:12px; border-radius:10px; border:1px solid #ddd; font-weight:bold; box-sizing:border-box;">
+            <input type="text" id="placeIn" placeholder="Place" style="width:100%; margin-bottom:10px; padding:12px; border-radius:10px; border:1px solid #ddd; font-weight:bold; box-sizing:border-box;">
+            <button onclick="setQ()" style="width:100%; padding:15px; background:var(--blue); color:#fff; border:none; border-radius:10px; font-weight:bold; cursor:pointer;">GENERATE QUOTATION</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let admin = false;
+let qMap = {};
+
+const def = {
+    w: [
+        {
+            h: "Lifeline",
+            c: "lifeline-h",
+            i: [
+                { n: "1.0", b90: 1945, b180: 3222 },
+                { n: "1.5", b90: 2851, b180: 4715 },
+                { n: "2.5", b90: 4547, b180: 7536 },
+                { n: "4.0", b90: 6662, b180: 11636 },
+                { n: "6.0", b90: 9899, b180: 17440 }
+            ]
+        },
+        {
+            h: "Lifeguard",
+            c: "lifeguard-h",
+            i: [
+                { n: "1.0", b90: 2010, b180: 3330 },
+                { n: "1.5", b90: 2940, b180: 4871 },
+                { n: "2.5", b90: 4681, b180: 7785 },
+                { n: "4.0", b90: 6857, b180: 12020 },
+                { n: "6.0", b90: 10199, b180: 18015 }
+            ]
+        }
+    ],
+    f: [
+        {
+            h: "Fans List",
+            c: "fan-h",
+            i: [
+                { n: "Samrat neo", b: 1952 },
+                { n: "Xpress air", b: 2182 },
+                { n: "Thrill decor", b: 2085 },
+                { n: "Quick air neo", b: 2478 },
+                { n: "Exter neo", b: 2369 },
+                { n: "Epic Signia", b: 3855 },
+                { n: "6\" Exhaust", b: 1189 },
+                { n: "8\" Exhaust", b: 1292 },
+                { n: "10\" Exhaust", b: 1381 }
+            ]
+        }
+    ],
+    sw: [
+        { n: "6AX 1W Switch", w: 25, g: 31 },
+        { n: "6AX 2W Switch", w: 70, g: 86 },
+        { n: "6AX Bell Push", w: 74, g: 89 },
+        { n: "16AX 1W Switch", w: 85, g: 103 },
+        { n: "16AX 2W Switch", w: 108, g: 132 },
+        { n: "20A DP Switch", w: 168, g: 205 },
+        { n: "32A DP Switch", w: 180, g: 220 },
+        { n: "6A 3Pin Socket", w: 76, g: 93 },
+        { n: "6/16A Socket", w: 139, g: 173 },
+        { n: "1M Fan Reg.", w: 261, g: 325 },
+        { n: "2M Fan Reg.", w: 332, g: 404 },
+        { n: "Indicator Lamp", w: 69, g: 101 },
+        { n: "2M Buzzer", w: 164, g: 201 },
+        { n: "2M Footlight", w: 424, g: 512 },
+        { n: "4M Footlight", w: 449, g: 543 },
+        { n: "1M Dummy", w: 20, g: 25 }
+    ],
+    plt: [
+        { n: "1M Plate", w: 64, rg: 72, ch: 71, brg: 87, gb: 73 },
+        { n: "2M Plate", w: 64, rg: 72, ch: 71, brg: 89, gb: 73 },
+        { n: "3M Plate", w: 87, rg: 97, ch: 95, brg: 118, gb: 100 },
+        { n: "4M Plate", w: 100, rg: 115, ch: 112, brg: 135, gb: 115 },
+        { n: "6M Plate", w: 147, rg: 166, ch: 162, brg: 198, gb: 168 },
+        { n: "8M Horz.", w: 187, rg: 212, ch: 208, brg: 254, gb: 215 },
+        { n: "9M Plate", w: 209, rg: 239, ch: 232, brg: 285, gb: 241 },
+        { n: "12M Plate", w: 226, rg: 257, ch: 251, brg: 309, gb: 262 },
+        { n: "16M Plate", w: 239, rg: 270, ch: 264, brg: 323, gb: 274 },
+        { n: "18M Plate", w: 247, rg: 281, ch: 274, brg: 336, gb: 284 }
+    ]
+};
+
+let db = JSON.parse(localStorage.getItem('h_db')) || def;
+
+function unlockAdmin() {
+    if (prompt("Enter password:") === "1234") {
+        admin = !admin;
+        document.getElementById('dlBtn').style.display = admin ? 'block' : 'none';
+        alert("Admin Mode: " + (admin ? "ENABLED" : "DISABLED"));
+        renderWires();
+        renderFans();
+        renderSwitches();
+    }
+}
+
+function up(t, g, i, k, v) {
+    if (t === 'sw' || t === 'plt') {
+        db[t][i][k] = v;
+    } else {
+        db[t][g].i[i][k] = v;
+    }
+    localStorage.setItem('h_db', JSON.stringify(db));
+    calcSummary();
+}
+
+function renderWires() {
+    let wireLen = document.querySelector('input[name="wireLen"]:checked').value;
+    let html = '';
+    
+    db.w.forEach((group, gi) => {
+        html += `<table><tr class="${group.c}"><th>${group.h} ${wireLen}m</th><th>Rate</th><th>Qty</th></tr>`;
+        
+        group.i.forEach((item, ii) => {
+            let key = `w_${gi}_${ii}_${wireLen}`;
+            let price = item['b' + wireLen];
+            
+            html += `<tr>
+                <td>${admin ? `<input class="admin-edit" value="${item.n}" onchange="up('w',${gi},${ii},'n',this.value)">` : item.n + 'mm'}</td>
+                <td>${admin ? `<input class="admin-edit" type="number" value="${price}" onchange="up('w',${gi},${ii},'b${wireLen}',this.value)">` : '₹' + price}</td>
+                <td><input type="number" min="0" class="q" value="${qMap[key] || 0}" oninput="if(this.value<0)this.value=0;qMap['${key}']=this.value;calcSummary()"></td>
+            </tr>`;
+        });
+        
+        html += `</table>`;
+    });
+    
+    document.getElementById('wireArea').innerHTML = html;
+}
+
+function renderFans() {
+    let html = '';
+    
+    db.f.forEach((group, gi) => {
+        html += `<table><tr class="fan-h"><th>${group.h}</th><th>Rate</th><th>Qty</th></tr>`;
+        
+        group.i.forEach((item, ii) => {
+            let key = `f_${gi}_${ii}`;
+            
+            html += `<tr>
+                <td>${admin ? `<input class="admin-edit" value="${item.n}" onchange="up('f',${gi},${ii},'n',this.value)">` : item.n}</td>
+                <td>${admin ? `<input class="admin-edit" type="number" value="${item.b}" onchange="up('f',${gi},${ii},'b',this.value)">` : '₹' + item.b}</td>
+                <td><input type="number" min="0" class="q" value="${qMap[key] || 0}" oninput="if(this.value<0)this.value=0;qMap['${key}']=this.value;calcSummary()"></td>
+            </tr>`;
+        });
+        
+        html += `</table>`;
+    });
+    
+    document.getElementById('fanArea').innerHTML = html;
+}
+
+function renderSwitches() {
+    let modCol = document.querySelector('input[name="modCol"]:checked').value;
+    let pltCol = document.querySelector('input[name="pltCol"]:checked').value;
+    
+    let modHTML = `<table><tr class="sw-h"><th>Modules (${modCol.toUpperCase()})</th><th>Rate</th><th>Qty</th></tr>`;
+    
+    db.sw.forEach((item, ii) => {
+        let key = `m_${ii}_${modCol}`;
+        
+        modHTML += `<tr>
+            <td>${admin ? `<input class="admin-edit" value="${item.n}" onchange="up('sw',0,${ii},'n',this.value)">` : item.n}</td>
+            <td>${admin ? `<input class="admin-edit" type="number" value="${item[modCol]}" onchange="up('sw',0,${ii},'${modCol}',this.value)">` : '₹' + item[modCol]}</td>
+            <td><input type="number" min="0" class="q" value="${qMap[key] || 0}" oninput="if(this.value<0)this.value=0;qMap['${key}']=this.value;calcSummary()"></td>
+        </tr>`;
+    });
+    
+    let pltHTML = `<table><tr class="sw-h"><th>Plates (${pltCol.toUpperCase()})</th><th>Rate</th><th>Qty</th></tr>`;
+    
+    db.plt.forEach((item, ii) => {
+        let key = `p_${ii}_${pltCol}`;
+        
+        pltHTML += `<tr>
+            <td>${admin ? `<input class="admin-edit" value="${item.n}" onchange="up('plt',0,${ii},'n',this.value)">` : item.n}</td>
+            <td>${admin ? `<input class="admin-edit" type="number" value="${item[pltCol]}" onchange="up('plt',0,${ii},'${pltCol}',this.value)">` : '₹' + item[pltCol]}</td>
+            <td><input type="number" min="0" class="q" value="${qMap[key] || 0}" oninput="if(this.value<0)this.value=0;qMap['${key}']=this.value;calcSummary()"></td>
+        </tr>`;
+    });
+    
+    document.getElementById('modArea').innerHTML = modHTML + '</table>';
+    document.getElementById('pltArea').innerHTML = pltHTML + '</table>';
+}
+
+function calcSummary() {
+    let list = document.getElementById('summaryList');
+    let total = 0;
+    let totalQty = 0;
+    let sr = 1;
+    let html = '';
+    
+    let wireMargin = 1 + (parseFloat(document.getElementById('wireMargin').value) || 0) / 100;
+    let fanMargin = 1 + (parseFloat(document.getElementById('fanMargin').value) || 0) / 100;
+    let swMargin = 1 + (parseFloat(document.getElementById('swMargin').value) || 0) / 100;
+    
+    for (let key in qMap) {
+        let qty = parseInt(qMap[key]) || 0;
+        if (qty <= 0) continue;
+        
+        let price, name, margin;
+        let parts = key.split('_');
+        
+        if (key.startsWith('w')) {
+            price = db.w[parts[1]].i[parts[2]]['b' + parts[3]];
+            name = `${db.w[parts[1]].h} ${db.w[parts[1]].i[parts[2]].n}mm (${parts[3]}m)`;
+            margin = wireMargin;
+        } else if (key.startsWith('f')) {
+            price = db.f[parts[1]].i[parts[2]].b;
+            name = `Fan ${db.f[parts[1]].i[parts[2]].n}`;
+            margin = fanMargin;
+        } else if (key.startsWith('m')) {
+            price = db.sw[parts[1]][parts[2]];
+            name = `Mod ${db.sw[parts[1]].n} (${parts[2].toUpperCase()})`;
+            margin = swMargin;
+        } else if (key.startsWith('p')) {
+            price = db.plt[parts[1]][parts[2]];
+            let finishMap = { w: "Wht Plate", rg: "Ros Gld", ch: "Chrome", brg: "Blk RG", gb: "Gry/Blk" };
+            name = `Plate ${db.plt[parts[1]].n} (${finishMap[parts[2]]})`;
+            margin = swMargin;
+        }
+        
+        let finalRate = Math.round(price * margin);
+        let itemTotal = qty * finalRate;
+        total += itemTotal;
+        totalQty += qty;
+        
+        html += `<tr>
+            <td>${sr++}</td>
+            <td style="text-align:left">${name}</td>
+            <td>₹${finalRate}</td>
+            <td>${qty}</td>
+            <td>₹${itemTotal.toLocaleString()}</td>
+        </tr>`;
+    }
+    
+    document.getElementById('summarySection').style.display = sr > 1 ? 'block' : 'none';
+    list.innerHTML = html;
+    document.getElementById('gT').innerText = total.toLocaleString();
+    document.getElementById('totalItems').innerText = totalQty;
+}
+
+function downloadCode() {
+    let currentHtml = document.documentElement.outerHTML;
+    let updatedHtml = currentHtml.replace(/const def = \{[\s\S]*?\};/, `const def = ${JSON.stringify(db)};`);
+    let link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([updatedHtml], { type: 'text/html' }));
+    link.download = 'Havells_Calculator_Updated.html';
+    link.click();
+}
+
+function openMod(id) {
+    document.getElementById(id).style.display = "block";
+    if (id === 'wireMod') renderWires();
+    if (id === 'fanMod') renderFans();
+    if (id === 'swMod') renderSwitches();
+}
+
+function closeMod(id) {
+    document.getElementById(id).style.display = "none";
+}
+
+function setQ() {
+    document.getElementById('dispFirm').innerText = document.getElementById('firmIn').value || "ESTIMATE";
+    document.getElementById('dispMob').innerText = document.getElementById('mobIn').value || "---";
+    document.getElementById('dispPlace').innerText = document.getElementById('placeIn').value || "---";
+    document.getElementById('dispDate').innerText = new Date().toLocaleDateString('en-IN');
+    document.getElementById('quotationHeader').style.display = "block";
+    closeMod('qFormMod');
+    setTimeout(() => window.print(), 500);
+}
+
+function fullReset() {
+    if (confirm("Are you sure you want to reset all data?")) {
+        qMap = {};
+        document.querySelectorAll('input[type="number"]').forEach(input => input.value = 0);
+        document.getElementById('summarySection').style.display = "none";
+        document.getElementById('quotationHeader').style.display = "none";
+        calcSummary();
+    }
+}
+
+// Close modal when clicking outside of it
+window.onclick = function(event) {
+    if (event.target.classList.contains('modal')) {
+        event.target.style.display = "none";
+    }
+}
+</script>
+
+</body>
+</html>
